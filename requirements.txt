@@ -1,0 +1,6 @@
+Flask
+Flask-SQLAlchemy
+Flask-Login
+Authlib
+flasgger
+psycopg2-binary

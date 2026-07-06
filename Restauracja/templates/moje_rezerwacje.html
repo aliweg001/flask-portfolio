@@ -1,0 +1,48 @@
+{% extends 'layout.html' %}
+{% block content %}
+<h2 style="color: #d4af37; text-align: center; margin-bottom: 30px;">Zarządzaj swoimi rezerwacjami</h2>
+
+<div class="karta">
+    <h3 style="color: #d4af37; margin-top: 0;">Status Twoich stolików</h3>
+    <table class="tabela">
+        <tr>
+            <th>Termin Spotkania</th>
+            <th>Wybrany Stolik</th>
+            <th>Decyzja Obsługi</th>
+            <th style="text-align: right;">Akcje</th>
+        </tr>
+        {% for r in rezerwacje %}
+        <tr>
+            <td style="color: #00ffcc; font-weight: bold;">{{ r.termin }}</td>
+            <td style="color: #fff; font-size: 16px;">
+                <strong>Stolik #{{ r.numer_stolika }}</strong>
+                {% if r.is_vip %}
+                    <span style="color: #d4af37; font-weight: bold; font-size: 12px; margin-left: 5px;">[VIP]</span>
+                {% endif %}
+            </td>
+            <td>
+                <span class="badge
+                    {% if r.status == 'OCZEKUJACA' %} bg-oczekujaca
+                    {% elif r.status == 'ZATWIERDZONA' %} bg-zatwierdzona
+                    {% elif r.status == 'ANULOWANA' %} bg-anulowana
+                    {% else %} bg-zakonczona {% endif %}">
+                    {% if r.status == 'OCZEKUJACA' %} ⏳ OCZEKUJE NA AKCEPTACJĘ
+                    {% else %} {{ r.status }} {% endif %}
+                </span>
+            </td>
+            <td style="text-align: right;">
+                {% if r.status in ['OCZEKUJACA', 'ZATWIERDZONA'] %}
+                <form method="POST" action="/api/reservations/{{ r.id }}/cancel" style="margin: 0;" onsubmit="return confirm('Czy na pewno chcesz wycofać swoją prośbę i zwolnić stolik?');">
+                    <button type="submit" class="btn btn-danger" style="padding: 6px 12px; font-size: 12px;">Anuluj prośbę / rezerwację</button>
+                </form>
+                {% else %}
+                    <span style="color: #666; font-size: 12px;">Brak dostępnych akcji</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" style="text-align: center; color: #888;">Nie wysłałeś jeszcze żadnej prośby o stolik.</td></tr>
+        {% endfor %}
+    </table>
+</div>
+{% endblock %}

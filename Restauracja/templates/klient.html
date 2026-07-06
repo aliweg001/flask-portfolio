@@ -1,0 +1,156 @@
+{% extends 'layout.html' %}
+{% block content %}
+<style>
+    .restauracja-plan { display: flex; flex-wrap: wrap; gap: 30px; justify-content: center; align-items: stretch; margin-top: 30px; }
+
+    .sala-glowna {
+        flex: 3; min-width: 300px; display: flex; flex-wrap: wrap; justify-content: center; gap: 40px;
+        background: linear-gradient(135deg, #1f1b18, #111); padding: 40px;
+        border: 2px solid #333; border-radius: 15px; box-shadow: inset 0 0 60px rgba(0,0,0,0.8);
+    }
+
+    .balkon-vip {
+        flex: 1; min-width: 330px; display: flex; flex-direction: column; align-items: center; gap: 40px;
+        background: linear-gradient(180deg, #2c3e50 0%, #1a1a1a 40%, #3e2723 100%);
+        padding: 20px 20px 40px 20px;
+        border: 2px solid #d4af37; border-radius: 15px;
+        box-shadow: inset 0 0 60px rgba(0,0,0,0.6), 0 15px 30px rgba(0,0,0,0.8);
+        position: relative;
+    }
+
+    .vip-naglowek {
+        background: #111; color: #d4af37; padding: 10px 20px; font-weight: bold;
+        border: 1px solid #d4af37; border-radius: 8px; font-size: 15px; letter-spacing: 2px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.5); width: 80%; text-align: center;
+    }
+
+    .vip-girlanda {
+        font-size: 20px; color: #fff; text-shadow: 0 0 10px #f1c40f, 0 0 20px #f1c40f;
+        letter-spacing: 5px; margin-bottom: 20px; white-space: nowrap; overflow: hidden; width: 100%; text-align: center;
+    }
+
+    .stolik-zestaw { display: flex; flex-direction: column; align-items: center; transition: 0.3s; position: relative; z-index: 2; }
+    .krzesla-rzad { display: flex; gap: 15px; z-index: 1; }
+    .krzeslo { width: 35px; height: 35px; background: #3a3a3a; border: 2px solid #222; display: flex; justify-content: center; align-items: center; font-size: 18px; box-shadow: 0 4px 6px rgba(0,0,0,0.6); transition: 0.3s; }
+    .krzeslo-gora { border-radius: 12px 12px 4px 4px; }
+    .krzeslo-dol { border-radius: 4px 4px 12px 12px; }
+
+    .vip-krzeslo { background: #8b5a2b; border-color: #3e2615; box-shadow: inset 0 0 10px rgba(0,0,0,0.5); }
+    .vip-stolik { border-color: #d4af37; box-shadow: 0 15px 25px rgba(0,0,0,0.9), inset 0 0 20px rgba(212,175,55,0.2); }
+
+    .stolik-blat { background: linear-gradient(45deg, #5c3a21, #8b5a2b); border: 3px solid #3e2615; border-radius: 8px; width: 100%; min-width: 140px; height: 80px; display: flex; flex-direction: column; justify-content: center; align-items: center; color: #fff; position: relative; z-index: 2; margin: -12px 0; box-shadow: 0 15px 25px rgba(0,0,0,0.7), inset 0 0 15px rgba(0,0,0,0.5); }
+    .stolik-blat::before { content: ''; position: absolute; width: 40px; height: 100%; background: rgba(255, 255, 255, 0.08); border-left: 1px dashed rgba(255, 255, 255, 0.2); border-right: 1px dashed rgba(255, 255, 255, 0.2); }
+    .dekoracja { font-size: 24px; position: absolute; z-index: 3; filter: drop-shadow(0 4px 4px rgba(0,0,0,0.6)); }
+    .stolik-info { z-index: 4; text-align: center; background: rgba(0, 0, 0, 0.7); padding: 4px 8px; border-radius: 6px; font-size: 13px; border: 1px solid #555; }
+
+    .zajety .krzeslo { background: #2a2a2a; color: #aaa; border-color: #1a1a1a; }
+    .zajety .stolik-blat { filter: grayscale(50%) brightness(0.5); }
+    .zajety .stolik-info { background: rgba(150, 0, 0, 0.9); border-color: #ff4444; }
+
+    .nieoptymalny { opacity: 0.6; filter: grayscale(30%); }
+    .idealny { transform: scale(1.1); z-index: 10; }
+    .idealny .stolik-blat { box-shadow: 0 0 30px rgba(212, 175, 55, 0.6), inset 0 0 15px rgba(0,0,0,0.5); border-color: #d4af37; }
+    .idealny .krzeslo { border-color: #d4af37; }
+
+    .btn-wybierz { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 5; background: #d4af37; color: #111; font-weight: bold; padding: 10px 15px; border: none; border-radius: 4px; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.8); transition: 0.2s; white-space: nowrap; }
+    .btn-wybierz:hover { background: #fff; transform: translate(-50%, -50%) scale(1.1); }
+</style>
+
+{% macro renderuj_stolik(s, proponowane, zajete, form) %}
+    {% set klasa = '' %}
+    {% if s.id in zajete %} {% set klasa = 'zajety' %}
+    {% elif s.id in proponowane %} {% set klasa = 'idealny' %}
+    {% else %} {% set klasa = 'nieoptymalny' %}
+    {% endif %}
+
+    <div class="stolik-zestaw {{ klasa }}">
+        {% set polowa = (s.pojemnosc // 2) %}
+        <div class="krzesla-rzad">
+            {% for _ in range(polowa) %}
+                <div class="krzeslo krzeslo-gora {% if s.is_vip %}vip-krzeslo{% endif %}">{% if s.id in zajete %}👤{% endif %}</div>
+            {% endfor %}
+        </div>
+
+        <div class="stolik-blat {% if s.is_vip %}vip-stolik{% endif %}">
+            {% if not s.id in proponowane %}
+                <div class="dekoracja">{% if s.id in zajete %}🔒{% else %}🌹{% endif %}</div>
+            {% endif %}
+
+            <div class="stolik-info">
+                {% if s.is_vip %}<div style="color: #d4af37; font-size: 10px; font-weight: bold;">VIP</div>{% endif %}
+                <strong>#{{ s.numer }}</strong> <br> {{ s.pojemnosc }} os.
+                {% if s.id in zajete %}
+                    <div style="color: #ff4444; font-size: 10px; font-weight: bold; margin-top: 2px;">ZAJĘTY</div>
+                {% endif %}
+            </div>
+
+            {% if s.id in proponowane %}
+                <form method="POST" action="/api/reservations" style="margin: 0;">
+                    <input type="hidden" name="id_stolika" value="{{ s.id }}">
+                    <input type="hidden" name="data" value="{{ form.data }}">
+                    <input type="hidden" name="czas_od" value="{{ form.czas_od }}">
+                    <input type="hidden" name="czas_do" value="{{ form.czas_do }}">
+                    <button type="submit" class="btn-wybierz">Wyślij prośbę</button>
+                </form>
+            {% endif %}
+        </div>
+
+        <div class="krzesla-rzad">
+            {% for _ in range(s.pojemnosc - polowa) %}
+                <div class="krzeslo krzeslo-dol {% if s.is_vip %}vip-krzeslo{% endif %}">{% if s.id in zajete %}👤{% endif %}</div>
+            {% endfor %}
+        </div>
+    </div>
+{% endmacro %}
+
+
+<h2 style="color: #d4af37; text-align: center; margin-bottom: 30px;">Zarezerwuj idealny wieczór</h2>
+
+<div class="karta" style="text-align: center;">
+    <form method="POST" action="/rezerwacja" onsubmit="if(this.czas_od.value >= this.czas_do.value) { alert('Czas zakończenia musi być późniejszy niż czas rozpoczęcia!'); return false; }" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 15px; align-items: center;">
+
+        <span style="color: #aaa; font-size: 16px;">Gości:</span>
+        <input type="number" name="goscie" min="1" max="10" required value="{{ form.goscie }}" style="width: 70px; text-align: center;">
+
+        <span style="color: #aaa; font-size: 16px;">Data:</span>
+        <input type="date" name="data" required value="{{ form.data }}" style="width: 150px;">
+
+        <span style="color: #aaa; font-size: 16px;">Od:</span>
+        <input type="time" name="czas_od" required value="{{ form.czas_od }}" style="width: 100px;">
+
+        <span style="color: #aaa; font-size: 16px;">Do:</span>
+        <input type="time" name="czas_do" required value="{{ form.czas_do }}" style="width: 100px;">
+
+        <button type="submit" class="btn" style="margin-left: 10px;">Znajdź wolne miejsca</button>
+    </form>
+</div>
+
+{% if blad_formularza %}
+    <h3 style="color: #ff4444; text-align: center; margin-top: 40px;">{{ blad_formularza }}</h3>
+{% elif is_post %}
+    {% if proponowane %}
+        <h3 style="color: #d4af37; text-align: center; margin-top: 40px;">Znaleźliśmy optymalne opcje na wybrane godziny!</h3>
+    {% else %}
+        <h3 style="color: #ff4444; text-align: center; margin-top: 40px;">W tych godzinach wszystkie odpowiednie stoliki są zajęte.</h3>
+    {% endif %}
+{% else %}
+    <h3 style="color: #aaa; text-align: center; margin-top: 40px;">Powyżej widzisz domyślny podgląd sali na dzisiejszy wieczór.</h3>
+{% endif %}
+
+<div class="restauracja-plan">
+    <div class="sala-glowna">
+        {% for s in stoliki if not s.is_vip %}
+            {{ renderuj_stolik(s, proponowane, zajete, form) }}
+        {% endfor %}
+    </div>
+
+    <div class="balkon-vip">
+        <div class="vip-naglowek">🌟 TARAS WIDOKOWY VIP (+50 PLN) 🌟</div>
+        <div class="vip-girlanda">💡 〰️ 💡 〰️ 💡 〰️ 💡 〰️ 💡</div>
+
+        {% for s in stoliki if s.is_vip %}
+            {{ renderuj_stolik(s, proponowane, zajete, form) }}
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

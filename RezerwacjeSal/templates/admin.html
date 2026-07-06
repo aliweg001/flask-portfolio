@@ -1,0 +1,73 @@
+{% extends 'layout.html' %}
+{% block content %}
+<h2 style="text-align: center; color: #dc3545; margin-bottom: 30px;">🛡️ Panel Administratora Zasobów</h2>
+
+<div style="display: flex; gap: 30px; flex-wrap: wrap;">
+    
+    <div class="karta" style="flex: 1; min-width: 350px;">
+        <h3 style="color: #e5a00d; margin-top: 0; border-bottom: 1px solid #333; padding-bottom: 10px;">Dodaj nową salkę</h3>
+        <form method="POST" action="/admin/panel">
+            <input type="hidden" name="akcja" value="dodaj">
+            
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; margin-bottom: 5px;">Nazwa salki:</label>
+                <input type="text" name="nazwa" required placeholder="np. Salka Szmaragdowa" style="width: 93%; padding: 10px; background: #222; color: #fff; border: 1px solid #444; border-radius: 5px;">
+            </div>
+            
+            <div style="margin-bottom: 25px;">
+                <label style="display: block; margin-bottom: 5px;">Pojemność (liczba miejsc):</label>
+                <input type="number" name="pojemnosc" min="1" required placeholder="np. 12" style="width: 93%; padding: 10px; background: #222; color: #fff; border: 1px solid #444; border-radius: 5px;">
+            </div>
+            
+            <button type="submit" class="btn" style="width: 100%;">Utwórz salkę konferencyjną</button>
+        </form>
+    </div>
+    
+    <div class="karta" style="flex: 2; min-width: 450px;">
+        <h3 style="color: #e5a00d; margin-top: 0; border-bottom: 1px solid #333; padding-bottom: 10px;">Zarządzaj salkami w firmie</h3>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>Nazwa sali</th>
+                    <th>Pojemność</th>
+                    <th>Status techniczny</th>
+                    <th>Akcja</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in salki %}
+                <tr>
+                    <td style="text-align: left; font-weight: bold;">{{ s.nazwa }}</td>
+                    <td>{{ s.pojemnosc }} os.</td>
+                    <td>
+                        {% if s.czy_zablokowana %}
+                            <span style="color: #dc3545; font-weight: bold;">🔴 WYŁĄCZONA (Remont)</span>
+                        {% else %}
+                            <span style="color: #28a745; font-weight: bold;">🟢 AKTYWNA</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <form method="POST" action="/admin/panel" style="margin: 0;">
+                            <input type="hidden" name="akcja" value="blokuj">
+                            <input type="hidden" name="id_salki" value="{{ s.id }}">
+                            
+                            {% if s.czy_zablokowana %}
+                                <button type="submit" class="btn btn-secondary" style="padding: 5px 10px; font-size: 13px;">Przywróć do użytku</button>
+                            {% else %}
+                                <button type="submit" class="btn btn-danger" style="padding: 5px 10px; font-size: 13px;">Zablokuj salkę</button>
+                            {% endif %}
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+</div>
+
+<div style="margin-top: 20px; text-align: center;">
+    <a href="/harmonogram" style="color: #888; text-decoration: none;">&larr; Powrót do głównego harmonogramu firmy</a>
+</div>
+{% endblock %}

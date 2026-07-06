@@ -1,0 +1,26 @@
+{% extends 'layout.html' %}
+{% block content %}
+<h2 style="text-align: center; color: #e5a00d; margin-bottom: 30px;">Twoje Rezerwacje Salek</h2>
+
+{% for rez in rezerwacje %}
+<div class="karta" style="display: flex; justify-content: space-between; align-items: center;">
+    <div>
+        <h3 style="margin-top: 0; color: #00ffcc;">{{ salki_dict[rez.id_salki].nazwa }}</h3>
+        <p style="margin: 5px 0;"><strong>Data:</strong> {{ rez.data }}</p>
+        <p style="margin: 5px 0;"><strong>Czas trwania:</strong> {{ rez.poczatek.strftime('%H:%M') }} - {{ rez.koniec.strftime('%H:%M') }}</p>
+        <p style="margin: 5px 0; color: #888; font-size: 14px;">Maksymalna pojemność sali: {{ salki_dict[rez.id_salki].pojemnosc }} osób</p>
+    </div>
+    
+    <div>
+        <form method="POST" action="/anuluj/{{ rez.id }}">
+            <button type="submit" class="btn btn-danger">Odwołaj spotkanie</button>
+        </form>
+    </div>
+</div>
+{% else %}
+<div class="karta" style="text-align: center; border-style: dashed;">
+    <p style="font-size: 18px; color: #888;">Nie posiadasz obecnie żadnych aktywnych rezerwacji.</p>
+    <a href="/rezerwuj" class="btn">Zarezerwuj pierwszą salkę</a>
+</div>
+{% endfor %}
+{% endblock %}

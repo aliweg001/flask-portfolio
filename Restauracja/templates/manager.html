@@ -1,0 +1,55 @@
+{% extends 'layout.html' %}
+{% block content %}
+<h2 style="color: #00ffcc; text-align: center; margin-bottom: 30px;">📋 Panel Managera Sali</h2>
+
+<div class="karta">
+    <h3 style="color: #d4af37; margin-top: 0;">Prośby klientów i harmonogram</h3>
+    <table class="tabela">
+        <tr>
+            <th>Klient</th>
+            <th>Termin i Czas</th>
+            <th>Stolik</th>
+            <th>Status</th>
+            <th style="text-align: right;">Zarządzanie Rezerwacją</th>
+        </tr>
+        {% for z in zadania %}
+        <tr>
+            <td style="color: #00ffcc; font-weight: bold; font-size: 15px;">{{ z.klient }}</td>
+            <td style="color: #fff; font-size: 14px;">{{ z.termin }}</td>
+            <td style="color: #fff;">
+                #{{ z.numer_stolika }} <span style="color: #aaa; font-size: 12px;">({{ z.pojemnosc }} os.)</span>
+                {% if z.is_vip %}
+                    <span style="color: #d4af37; font-weight: bold; font-size: 11px; margin-left: 5px;">[VIP]</span>
+                {% endif %}
+            </td>
+            <td>
+                <span class="badge
+                    {% if z.status == 'OCZEKUJACA' %} bg-oczekujaca
+                    {% else %} bg-zatwierdzona {% endif %}">
+                    {{ z.status }}
+                </span>
+            </td>
+            <td style="text-align: right; display: flex; justify-content: flex-end; gap: 8px;">
+
+                {% if z.status == 'OCZEKUJACA' %}
+                <form method="POST" action="/api/admin/reservations/{{ z.id }}/approve" style="margin: 0;">
+                    <button type="submit" class="btn btn-success" style="padding: 6px 10px; font-size: 12px;">Zatwierdź Prośbę</button>
+                </form>
+                {% endif %}
+
+                <form method="POST" action="/api/admin/reservations/{{ z.id }}/cancel" style="margin: 0;" onsubmit="return confirm('Czy na pewno chcesz anulować tę rezerwację i odesłać klienta z kwitkiem?');">
+                    <button type="submit" class="btn btn-danger" style="padding: 6px 10px; font-size: 12px;">Anuluj</button>
+                </form>
+
+                <form method="POST" action="/api/admin/reservations/{{ z.id }}/finish" style="margin: 0;" onsubmit="return confirm('Klienci wyszli? Zakończyć spotkanie?');">
+                    <button type="submit" class="btn" style="background: #444; color: #fff; padding: 6px 10px; font-size: 12px;">Klienci Wyszli</button>
+                </form>
+
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" style="text-align: center; color: #888;">Sala świeci pustkami. Brak aktywnych próśb i rezerwacji.</td></tr>
+        {% endfor %}
+    </table>
+</div>
+{% endblock %}

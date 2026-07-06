@@ -1,0 +1,41 @@
+{% extends 'layout.html' %}
+{% block content %}
+<h2 style="color: #e5a00d; text-align: center; margin-bottom: 30px;">Twoje Karty Pokładowe</h2>
+
+<div class="karta">
+    <table class="tabela">
+        <tr>
+            <th>Trasa</th>
+            <th>Zarezerwowane Miejsca</th>
+            <th>Numery Siedzeń</th>
+            <th>Całkowity Koszt</th>
+            <th style="text-align: right;">Status</th>
+        </tr>
+        {% for w in rezerwacje %}
+        <tr>
+            <td style="color: #fff; font-weight: bold; font-size: 16px;">
+                {{ w.lot.skad }} &rarr; {{ w.lot.dokad }}
+            </td>
+            <td style="color: #00ffcc; font-weight: bold;">
+                {{ w.rezerwacja.ilosc_miejsc }} pasażer(ów)
+            </td>
+            <td style="color: #e5a00d; font-weight: bold; font-size: 18px; letter-spacing: 1px;">
+                {{ w.rezerwacja.miejsca }}
+            </td>
+            <td style="color: #aaa;">
+                {{ w.koszt_calkowity }} PLN
+            </td>
+            <td style="text-align: right;">
+                {% if w.rezerwacja.status == 'OCZEKUJE' %}
+                    <span class="badge badge-oczekuje">OCZEKUJE NA AKCEPTACJĘ OBSŁUGI</span>
+                {% else %}
+                    <span class="badge">ODPRAWA ZAKOŃCZONA</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" style="text-align: center; color: #888;">Nie masz jeszcze żadnych rezerwacji.</td></tr>
+        {% endfor %}
+    </table>
+</div>
+{% endblock %}

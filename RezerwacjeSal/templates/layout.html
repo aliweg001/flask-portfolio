@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Panel Rezerwacji Salek</title>
+    <style>
+        body { background-color: #121212; color: #ffffff; font-family: sans-serif; margin: 0; padding: 0; }
+        nav { background-color: #1a1a1a; padding: 15px; text-align: center; border-bottom: 2px solid #e5a00d; }
+        nav a { color: #e5a00d; text-decoration: none; margin: 0 15px; font-weight: bold; font-size: 16px; }
+        nav a:hover { color: #ffffff; }
+        .container { max-width: 1000px; margin: 30px auto; padding: 20px; }
+        .karta { background: #1f1f1f; padding: 20px; border-radius: 10px; border: 1px solid #333; margin-bottom: 25px; }
+        .btn { background-color: #e5a00d; color: #121212; border: none; padding: 10px 15px; font-weight: bold; border-radius: 5px; cursor: pointer; text-decoration: none; display: inline-block; }
+        .btn:hover { background-color: #ffb700; }
+        .btn-danger { background-color: #dc3545; color: white; }
+        .btn-secondary { background-color: #17a2b8; color: white; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { padding: 12px; border: 1px solid #333; text-align: center; }
+        th { background-color: #1a1a1a; color: #e5a00d; }
+        .slot-zajety { background-color: #dc3545; color: white; font-weight: bold; font-size: 12px; }
+        .slot-wolny { background-color: #28a745; color: white; font-weight: bold; font-size: 12px; }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="/harmonogram">📅 Harmonogram Siatkowy</a>
+        <a href="/rezerwuj">➕ Nowa Rezerwacja</a>
+        <a href="/moje-rezerwacje">📋 Moje Wpisy</a>
+        {% if current_user.rola == 'ADMIN' %}
+            <a href="/admin/panel" style="color: #00ffcc;">🛡️ Panel Admina</a>
+        {% endif %}
+        <a href="/logout" style="color: #ff4444;">Wyloguj</a>
+    </nav>
+    <div class="container">
+        {% block content %}{% endblock %}
+    </div>
+</body>
+</html>

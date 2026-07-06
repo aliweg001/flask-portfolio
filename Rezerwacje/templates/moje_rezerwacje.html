@@ -1,0 +1,23 @@
+{% extends 'layout.html' %}
+{% block content %}
+<h2>Twoje wybrane miejsca</h2>
+{% if rezerwacje %}
+    <ul style="list-style: none; padding: 0;">
+    {% for rez in rezerwacje %}
+        <li style="background: #1f1f1f; padding: 15px; margin-bottom: 10px; border-radius: 5px; border-left: 5px solid #e5a00d; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                📦 Wybór: <b>{{ zasoby[rez.id_zasobu] }}</b> <br>
+                Rząd: <b>{{ rez.rzad }}</b>, Miejsce: <b>{{ rez.miejsce }}</b>
+                {% if rez.rzad == 3 %} <span style="color: #ffcc00; font-weight: bold;">(Strefa VIP)</span> {% endif %}
+            </div>
+            <div style="text-align: right;">
+                Status: <b style="color: {% if rez.status == 'ZAPŁACONE' %}green{% else %}orange{% endif %};">{{ rez.status }}</b><br>
+                Cena: <b style="color: #00ffcc; font-size: 18px;">{{ rez.cena }} zł</b>
+            </div>
+        </li>
+    {% endfor %}
+    </ul>
+{% else %}
+    <p>Nie masz jeszcze żadnych rezerwacji. <a href="/zasoby" style="color:#e5a00d;">Zarezerwuj coś!</a></p>
+{% endif %}
+{% endblock %}

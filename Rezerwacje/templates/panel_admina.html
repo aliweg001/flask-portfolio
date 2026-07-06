@@ -1,0 +1,36 @@
+{% extends 'layout.html' %}
+{% block content %}
+<h2>Panel Zarządzania Rezerwacjami</h2>
+
+<table style="width: 100%; border-collapse: collapse; background: #1f1f1f;">
+    <tr style="background: #333; color: #e5a00d;">
+        <th style="padding: 15px; border-bottom: 2px solid #555;">Zasób</th>
+        <th style="padding: 15px; border-bottom: 2px solid #555;">Klient</th>
+        <th style="padding: 15px; border-bottom: 2px solid #555;">Rząd/Miejsce</th>
+        <th style="padding: 15px; border-bottom: 2px solid #555;">Kwota</th>
+        <th style="padding: 15px; border-bottom: 2px solid #555;">Akcje</th>
+    </tr>
+    {% for rez in rezerwacje %}
+    <tr style="border-bottom: 1px solid #333; text-align: center;">
+        <td style="padding: 10px;">{{ zasoby[rez.id_zasobu] }}</td>
+        <td style="padding: 10px;">{{ uzytkownicy[rez.id_uzytkownika] }}</td>
+        <td style="padding: 10px;">R{{ rez.rzad }} / M{{ rez.miejsce }}</td>
+        <td style="padding: 10px;">{{ rez.cena }} zł</td>
+
+        <td style="padding: 10px;">
+            {% if rez.status == 'OCZEKUJE' %}
+                <a href="/zmien_status/{{ rez.id }}/ZAPŁACONE" class="btn" style="background: green; color: white; padding: 5px 10px; margin-right: 5px;">Opłacone</a>
+                <a href="/zmien_status/{{ rez.id }}/ANULOWANE" class="btn" style="background: red; color: white; padding: 5px 10px;">Anuluj</a>
+
+            {% else %}
+                <span style="font-weight: bold; padding: 5px 10px; border-radius: 5px; background: #222; color: {% if rez.status == 'ZAPŁACONE' %}green{% else %}red{% endif %};">
+                    Ostatecznie: {{ rez.status }}
+                </span>
+            {% endif %}
+        </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="5" style="padding: 20px; text-align: center;">Brak rezerwacji w systemie.</td></tr>
+    {% endfor %}
+</table>
+{% endblock %}

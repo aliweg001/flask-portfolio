@@ -1,0 +1,74 @@
+{% extends 'layout.html' %}
+{% block content %}
+<h2 style="color: #e5a00d; text-align: center;">🛫 Terminal Obsługi Lotniska</h2>
+
+<div class="karta" style="border-left: 4px solid #00ffcc;">
+    <h3 style="color: #00ffcc; margin-top: 0;">Planuj Nowy Rejs</h3>
+    <form method="POST" action="/panel-obslugi" style="display: flex; flex-wrap: wrap; gap: 15px;">
+        <input type="hidden" name="akcja" value="dodaj_lot">
+        <input type="text" name="skad" required aria-label="Miejsce wylotu" placeholder="Skąd" style="flex: 1; padding: 10px; background: #222; color: #fff; border: 1px solid #444; border-radius: 4px;">
+        <input type="text" name="dokad" required aria-label="Miejsce przylotu" placeholder="Dokąd" style="flex: 1; padding: 10px; background: #222; color: #fff; border: 1px solid #444; border-radius: 4px;">
+        <input type="number" name="miejsca" min="1" required aria-label="Liczba miejsc w samolocie" placeholder="Miejsca" style="flex: 1; padding: 10px; background: #222; color: #fff; border: 1px solid #444; border-radius: 4px;">
+        <input type="number" step="0.01" name="cena" min="0" required aria-label="Cena bazowa w PLN" placeholder="Cena (PLN)" style="flex: 1; padding: 10px; background: #222; color: #fff; border: 1px solid #444; border-radius: 4px;">
+        <input type="text" name="zdjecie" aria-label="Adres URL zdjęcia poglądowego" placeholder="URL zdjęcia" style="flex: 2; padding: 10px; background: #222; color: #fff; border: 1px solid #444; border-radius: 4px;">
+        <button type="submit" class="btn btn-cyan">Dodaj do rozkładu</button>
+    </form>
+</div>
+
+<div class="karta">
+    <h3 style="color: #00ffcc; margin-top: 0;">Weryfikacja Odpraw</h3>
+    <table class="tabela">
+        <tr>
+            <th>Identyfikator Lotu (Trasa)</th>
+            <th>Pasażer (Login)</th>
+            <th>Miejsca na Pokładzie</th>
+            <th style="text-align: right;">Status</th> <!-- Nowa kolumna Status -->
+            <th style="text-align: right;">Akcja</th>
+        </tr>
+        {% for m in manifesty %}
+        <tr {% if m.rezerwacja.status =='OCZEKUJE' %}style="background-color: rgba(229, 160, 13, 0.15);"{% elif m.rezerwacja.status =='ANULOWANA' %}style="background-color: rgba(220, 53, 69, 0.15); opacity: 0.7;"{% endif %}>
+            <td style="color: #fff; font-weight: bold;">
+                [FLIGHT-{{ m.lot.id }}] {{ m.lot.skad }} &rarr; {{ m.lot.dokad }}
+            </td>
+            <td style="color: #aaa;">{{ m.pasazer }}</td>
+            <td style="color: #e5a00d; font-weight: bold;">
+                {{ m.rezerwacja.miejsca }}
+            </td>
+            <td style="text-align: right;">
+                {% if m.rezerwacja.status == 'OCZEKUJE' %}
+                    <span class="badge badge-oczekuje">OCZEKUJE</span>
+                {% elif m.rezerwacja.status == 'ZAAKCEPTOWANA' %}
+                    <span class="badge">ZAAKCEPTOWANA</span>
+                {% else %} {# ANULOWANA #}
+                    <span class="badge" style="background: #dc3545;">ANULOWANA</span>
+                {% endif %}
+            </td>
+            <td style="text-align: right; display: flex; gap: 5px; justify-content: flex-end;">
+                {% if m.rezerwacja.status == 'OCZEKUJE' %}
+                    <form method="POST" action="/panel-obslugi" style="margin: 0;">
+                        <input type="hidden" name="akcja" value="akceptuj">
+                        <input type="hidden" name="id_rezerwacji" value="{{ m.rezerwacja.id }}">
+                        <button type="submit" class="btn btn-cyan" style="padding: 6px 12px; font-size: 12px;">Akceptuj</button>
+                    </form>
+                    <form method="POST" action="/panel-obslugi" style="margin: 0;">
+                        <input type="hidden" name="akcja" value="anuluj_rezerwacje_admin">
+                        <input type="hidden" name="id_rezerwacji" value="{{ m.rezerwacja.id }}">
+                        <button type="submit" class="btn" style="padding: 6px 12px; font-size: 12px; background-color: #dc3545; color: white;">Odrzuć</button>
+                    </form>
+                {% elif m.rezerwacja.status == 'ZAAKCEPTOWANA' %}
+                    <form method="POST" action="/panel-obslugi" style="margin: 0;">
+                        <input type="hidden" name="akcja" value="anuluj_rezerwacje_admin">
+                        <input type="hidden" name="id_rezerwacji" value="{{ m.rezerwacja.id }}">
+                        <button type="submit" class="btn" style="padding: 6px 12px; font-size: 12px; background-color: #dc3545; color: white;">Anuluj</button>
+                    </form>
+                {% else %}
+                    <span style="color: #888; font-size: 12px; font-style: italic;">Brak akcji</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" style="text-align: center; color: #888;">Brak rezerwacji w systemie.</td></tr>
+        {% endfor %}
+    </table>
+</div>
+{% endblock %}

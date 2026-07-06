@@ -1,0 +1,226 @@
+{% extends 'layout.html' %}
+{% block content %}
+<style>
+    /* REALISTYCZNY MODEL SAMOLOTU (INSPIROWANY PRAWDZIWYM ODRZUTOWCEM) */
+    .samolot-wrapper { position: relative; width: max-content; margin: 60px auto 40px auto; z-index: 1; }
+
+    /* Kadłub (Aerodynamiczny, cieniowany 3D) */
+    .kadlub {
+        background: linear-gradient(to right, #111 0%, #252525 50%, #111 100%);
+        padding: 40px 30px 30px 30px;
+        border-radius: 150px 150px 80px 80px;
+        border: 2px solid #333;
+        display: flex; flex-direction: column; align-items: center;
+        position: relative; z-index: 5;
+        box-shadow: 0 15px 30px rgba(0,0,0,0.7);
+    }
+
+    /* Nos i Kokpit */
+    .kokpit {
+        width: 80px; height: 50px;
+        background: linear-gradient(135deg, rgba(0, 255, 204, 0.4), rgba(0, 255, 204, 0.1));
+        border: 2px solid rgba(0, 255, 204, 0.4);
+        border-radius: 50% 50% 20% 20% / 60% 60% 10% 10%;
+        margin-bottom: 40px; position: relative;
+        box-shadow: inset 0 5px 10px rgba(0, 255, 204, 0.2);
+    }
+
+    /* Skrzydła główne ze skosem dodatnim (swept-back) */
+    .skrzydlo {
+        position: absolute; top: 35%;
+        width: 220px; height: 70px;
+        background: linear-gradient(to bottom, #1a1a1a, #111);
+        border: 2px solid #444; z-index: 2;
+    }
+    .skrzydlo-lewe {
+        left: -190px; border-radius: 100px 0 0 100px;
+        transform-origin: right top; transform: skewY(-25deg);
+        border-right: none; box-shadow: inset 0 10px 15px rgba(0,0,0,0.6);
+    }
+    .skrzydlo-prawe {
+        right: -190px; border-radius: 0 100px 100px 0;
+        transform-origin: left top; transform: skewY(25deg);
+        border-left: none; box-shadow: inset 0 10px 15px rgba(0,0,0,0.6);
+    }
+
+    /* Silniki (Turbofany) */
+    .silnik {
+        position: absolute; top: 40%;
+        width: 45px; height: 80px;
+        background: linear-gradient(to right, #333, #111);
+        border: 2px solid #555; border-radius: 25px;
+        z-index: 4; box-shadow: 0 10px 15px rgba(0,0,0,0.9);
+    }
+    /* Wlot powietrza do silnika */
+    .silnik::before {
+        content: ''; position: absolute; top: -5px; left: 5px; right: 5px; height: 12px;
+        background: #000; border-radius: 50%; border: 2px solid #777;
+    }
+    .silnik-lewy { left: -75px; transform: rotate(-5deg); }
+    .silnik-prawy { right: -75px; transform: rotate(5deg); }
+
+    /* Stateczniki poziome (Ogon) */
+    .statecznik {
+        position: absolute; bottom: 30px;
+        width: 100px; height: 40px;
+        background: #151515; border: 2px solid #444; z-index: 1;
+    }
+    .statecznik-lewy {
+        left: -80px; border-radius: 50px 0 0 50px;
+        transform-origin: right bottom; transform: skewY(-30deg); border-right: none;
+    }
+    .statecznik-prawy {
+        right: -80px; border-radius: 0 50px 50px 0;
+        transform-origin: left bottom; transform: skewY(30deg); border-left: none;
+    }
+
+    /* Fotele i wnętrze */
+    .rzad { display: flex; gap: 15px; margin-bottom: 15px; justify-content: center; }
+    .korytarz { width: 30px; color: #666; text-align: center; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold;}
+    .fotel { width: 45px; height: 45px; background: #2a2a2a; border: 2px solid #00ffcc; border-radius: 10px 10px 5px 5px; color: #00ffcc; display: flex; align-items: center; justify-content: center; font-weight: bold; cursor: pointer; transition: 0.2s; user-select: none; }
+    .fotel:hover:not(.zajety) { background: #00ffcc; color: #121212; }
+    .fotel.zajety { background: #dc3545; border-color: #dc3545; color: white; cursor: not-allowed; opacity: 0.4; }
+    .fotel.wybrany { background: #e5a00d; border-color: #e5a00d; color: white; transform: scale(1.15); box-shadow: 0 0 15px rgba(229, 160, 13, 0.6); z-index: 10; position: relative;}
+
+    .legenda { display: flex; gap: 20px; justify-content: center; margin-top: 25px; color: #aaa; font-size: 14px; background: #1a1a1a; padding: 10px 20px; border-radius: 20px; border: 1px solid #333;}
+</style>
+
+<h2 style="color: #e5a00d; text-align: center; margin-bottom: 30px;">Znajdź połączenie lotnicze</h2>
+
+<div class="karta" style="max-width: 600px; margin: 0 auto 30px auto; border-left: 4px solid #00ffcc;">
+    <form method="POST" action="/wyszukiwarka" style="display: flex; flex-direction: column; gap: 15px;">
+        <div style="display: flex; gap: 15px;">
+            <div style="flex: 1;">
+                <label style="color: #aaa; font-size: 14px; margin-bottom: 5px; display: block;">Wylot z:</label>
+                <input type="text" name="skad" required placeholder="np. Warszawa" style="width: 90%; padding: 10px; background: #222; color: #fff; border: 1px solid #444; border-radius: 4px;">
+            </div>
+            <div style="flex: 1;">
+                <label style="color: #aaa; font-size: 14px; margin-bottom: 5px; display: block;">Przylot do:</label>
+                <input type="text" name="dokad" required placeholder="np. Paryż" style="width: 90%; padding: 10px; background: #222; color: #fff; border: 1px solid #444; border-radius: 4px;">
+            </div>
+        </div>
+        <div>
+            <label style="color: #aaa; font-size: 14px; margin-bottom: 5px; display: block;">Liczba pasażerów:</label>
+            <input type="number" name="pasazerowie" min="1" max="6" value="1" required style="width: 95%; padding: 10px; background: #222; color: #fff; border: 1px solid #444; border-radius: 4px;">
+        </div>
+        <button type="submit" class="btn btn-cyan" style="width: 100%; font-size: 16px;">Szukaj lotu</button>
+    </form>
+</div>
+
+{% if request.method == 'POST' %}
+    {% if wynik %}
+        <h3 style="color: #00ffcc; text-align: center;">Krok 2: Wybierz swoje miejsca na pokładzie ({{ pasazerowie }} os.)</h3>
+
+        <div class="karta" style="display: flex; gap: 20px; align-items: center; max-width: 700px; margin: 0 auto 20px auto;">
+            {% if wynik.zdjecie %}
+                <img src="{{ wynik.zdjecie }}" alt="Cel podróży" style="width: 100px; height: 100px; object-fit: cover; border-radius: 8px;">
+            {% endif %}
+            <div style="flex-grow: 1;">
+                <h2 style="margin: 0; color: #fff;">{{ wynik.skad }} &rarr; {{ wynik.dokad }}</h2>
+                <h3 style="color: #e5a00d; margin: 5px 0 0 0;">{{ wynik.cena_bazowa }} PLN / os.</h3>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 10px; width: 200px;">
+                <button type="button" id="btn-auto" class="btn" style="background: #252525; color: #00ffcc; border: 1px solid #00ffcc;">Zaproponuj Miejsca</button>
+                <form method="POST" action="/api/bookings" style="margin: 0;">
+                    <input type="hidden" name="id_lotu" value="{{ wynik.id }}">
+                    <input type="hidden" name="ilosc_miejsc" value="{{ pasazerowie }}">
+                    <input type="hidden" name="wybrane_miejsca" id="wybrane_miejsca_input" value="">
+                    <button type="submit" id="btn-rezerwuj" class="btn btn-cyan" disabled style="opacity: 0.5; width: 100%; transition: 0.3s;">Zarezerwuj wybrane</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="dane-systemowe"
+             data-pasazerowie="{{ pasazerowie }}"
+             data-proponowane="{{ proponowane | join(',') }}"
+             style="display: none;">
+        </div>
+
+        <div class="samolot-wrapper">
+            <div class="skrzydlo skrzydlo-lewe"></div>
+            <div class="skrzydlo skrzydlo-prawe"></div>
+            <div class="silnik silnik-lewy"></div>
+            <div class="silnik silnik-prawy"></div>
+            <div class="statecznik statecznik-lewy"></div>
+            <div class="statecznik statecznik-prawy"></div>
+
+            <div class="kadlub">
+                <div class="kokpit"></div>
+                {% for r in range(1, 7) %}
+                <div class="rzad">
+                    <div class="fotel {% if r~'A' in zajete %}zajety{% endif %}" data-numer="{{ r }}A">{{ r }}A</div>
+                    <div class="fotel {% if r~'B' in zajete %}zajety{% endif %}" data-numer="{{ r }}B">{{ r }}B</div>
+                    <div class="korytarz">{{ r }}</div>
+                    <div class="fotel {% if r~'C' in zajete %}zajety{% endif %}" data-numer="{{ r }}C">{{ r }}C</div>
+                    <div class="fotel {% if r~'D' in zajete %}zajety{% endif %}" data-numer="{{ r }}D">{{ r }}D</div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="legenda">
+                <div><span style="display: inline-block; width: 12px; height: 12px; background: #252525; border: 2px solid #00ffcc; margin-right: 5px; border-radius: 2px;"></span> Wolne</div>
+                <div><span style="display: inline-block; width: 12px; height: 12px; background: #e5a00d; margin-right: 5px; border-radius: 2px;"></span> Twój wybór</div>
+                <div><span style="display: inline-block; width: 12px; height: 12px; background: #dc3545; margin-right: 5px; border-radius: 2px;"></span> Zajęte</div>
+            </div>
+        </div>
+
+        <script>
+            // Pobieranie danych z czystego HTMLa zamiast tagów Jinja
+            const kontenerDanych = document.getElementById('dane-systemowe');
+            const maksMiejsc = parseInt(kontenerDanych.dataset.pasazerowie);
+            const proponowaneRaw = kontenerDanych.dataset.proponowane;
+            const proponowane = proponowaneRaw ? proponowaneRaw.split(',') : [];
+
+            let wybrane = [];
+            const przyciskRezerwuj = document.getElementById('btn-rezerwuj');
+            const inputMiejsca = document.getElementById('wybrane_miejsca_input');
+
+            function aktualizujStan() {
+                document.querySelectorAll('.fotel').forEach(f => f.classList.remove('wybrany'));
+                wybrane.forEach(num => {
+                    const fotelNode = document.querySelector(`.fotel[data-numer="${num}"]`);
+                    if(fotelNode) fotelNode.classList.add('wybrany');
+                });
+
+                inputMiejsca.value = wybrane.join(',');
+                if (wybrane.length === maksMiejsc) {
+                    przyciskRezerwuj.disabled = false;
+                    przyciskRezerwuj.style.opacity = '1';
+                    przyciskRezerwuj.style.transform = 'scale(1.05)';
+                } else {
+                    przyciskRezerwuj.disabled = true;
+                    przyciskRezerwuj.style.opacity = '0.5';
+                    przyciskRezerwuj.style.transform = 'scale(1)';
+                }
+            }
+
+            document.getElementById('btn-auto').addEventListener('click', function() {
+                wybrane = [...proponowane];
+                aktualizujStan();
+            });
+
+            document.querySelectorAll('.fotel:not(.zajety)').forEach(fotel => {
+                fotel.addEventListener('click', function() {
+                    const numer = this.getAttribute('data-numer');
+
+                    if (wybrane.includes(numer)) {
+                        wybrane = wybrane.filter(m => m !== numer);
+                    } else {
+                        if (wybrane.length < maksMiejsc) {
+                            wybrane.push(numer);
+                        } else {
+                            alert('Wybrałeś już wymaganą liczbę miejsc (' + maksMiejsc + ')!');
+                        }
+                    }
+                    aktualizujStan();
+                });
+            });
+        </script>
+
+    {% else %}
+        <div class="karta" style="text-align: center; color: #dc3545; max-width: 600px; margin: 0 auto;">
+            <strong>Brak wyników!</strong> Nie znaleziono lotów na tej trasie lub brakuje wolnych miejsc.
+        </div>
+    {% endif %}
+{% endif %}
+{% endblock %}
